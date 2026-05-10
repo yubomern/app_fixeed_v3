@@ -1,0 +1,7 @@
+C:/Users/hp/Desktop/ziedapplication/filesvv00/app_v3_fixed/app_v3_fixed/app_v3/build/CMakeFiles/crash_simulator.dir
+C:/Users/hp/Desktop/ziedapplication/filesvv00/app_v3_fixed/app_v3_fixed/app_v3/build/CMakeFiles/coredump_handler.dir
+C:/Users/hp/Desktop/ziedapplication/filesvv00/app_v3_fixed/app_v3_fixed/app_v3/build/CMakeFiles/crash_analyzer.dir
+C:/Users/hp/Desktop/ziedapplication/filesvv00/app_v3_fixed/app_v3_fixed/app_v3/build/CMakeFiles/test_suite.dir
+C:/Users/hp/Desktop/ziedapplication/filesvv00/app_v3_fixed/app_v3_fixed/app_v3/build/CMakeFiles/INSTALL.dir
+C:/Users/hp/Desktop/ziedapplication/filesvv00/app_v3_fixed/app_v3_fixed/app_v3/build/CMakeFiles/ALL_BUILD.dir
+C:/Users/hp/Desktop/ziedapplication/filesvv00/app_v3_fixed/app_v3_fixed/app_v3/build/CMakeFiles/ZERO_CHECK.dir

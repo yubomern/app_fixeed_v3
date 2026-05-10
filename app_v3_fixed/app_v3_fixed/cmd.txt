@@ -1,0 +1,84 @@
+
+0 — prérequis système
+1
+sudo apt-get install -y cmake ninja-build g++ libsqlite3-dev gdb python3-pip
+# compilateur C++17, sqlite, gdb, python
+2
+pip3 install streamlit pandas plotly requests --break-system-packages
+# dashboard + appel API Claude
+1 — extraire et entrer dans le projet
+1
+unzip app_v3_fixed.zip && cd app_v3
+# dézippe et entre dans le dossier racine
+2 — compiler
+1
+mkdir -p build && cd build
+2
+cmake .. -DCMAKE_BUILD_TYPE=Debug
+# configure avec symboles de debug (nécessaire pour GDB + .core)
+3
+cmake --build . --parallel $(nproc)
+# compile les 4 binaires : crash_simulator crash_analyzer coredump_handler test_suite
+4
+cd ..
+# retourne à la racine du projet
+3 — configurer les coredumps OS rootune fois
+1
+ulimit -c unlimited
+# active les coredumps pour la session courante
+2
+sudo bash scripts/setup_coredump.sh simulator_output/coredumps
+# écrit core_pattern → core.<exe>.<pid>.<ts> + persiste dans sysctl.conf
+3
+cat /proc/sys/kernel/core_pattern
+# vérifie que le pattern est bien appliqué
+4 — pipeline complet (commande unique)
+▶
+bash scripts/run_pipeline.sh
+# exécute tout : coredump setup → build → simulateur → analyseur → test_suite → dashboard
+5 — étapes individuelles (si pipeline complet non souhaité)
+a
+./build/bin/crash_simulator --config scenario.cfg
+# génère crashs aléatoires → simulator_output/crash_report.csv + .core
+b
+./build/bin/crash_analyzer \
+  --input  simulator_output/crash_report.csv \
+  --cores  simulator_output/coredumps \
+  --output analyzer_output \
+  --db     crash_analysis.db
+# lit CSV + .core → enrichit → DB + analysis_report.csv + .json
+c
+./build/bin/test_suite
+# tests automatisés complets — doit afficher : 14 passed / 0 failed
+6 — dashboard streamlit
+1
+export ANTHROPIC_API_KEY=sk-ant-api03-...
+# nécessaire pour l'onglet "AI Analysis"
+2
+streamlit run dashboard/dashboard.py
+# ouvre http://localhost:8501 — 5 onglets : Overview / Timeline / Details / AI / Core Files
+7 — utilitaires optionnel
+—
+./build/bin/coredump_handler --status
+# vérifie ulimit / core_pattern / core_uses_pid
+—
+ls -lh simulator_output/coredumps/
+# liste les fichiers .core générés
+—
+sqlite3 crash_analysis.db \
+  "SELECT fault_type, severity, COUNT(*) FROM crashes GROUP BY fault_type;"
+# requête directe sur la base de données
+—
+gdb ./build/bin/crash_simulator \
+    simulator_output/coredumps/core.crash_simulator.*
+# analyse manuelle d'un .core avec GDB (puis taper : bt)
+—
+bash scripts/run_pipeline.sh --no-dashboard --clean
+# reconstruit depuis zéro et lance sans ouvrir le dashboard
+Toutes les commandes sont là avec copy sur chaque ligne.
+L'ordre à suivre pour la première exécution :
+0 → 1 → 2 → 3 (une seule fois, sections prérequis + extraction + build + coredumps)
+Section 4 (bash scripts/run_pipeline.sh) pour tout lancer d'un coup à chaque utilisation.
+Section 6 pour le dashboard — après que le pipeline a produit des données.
+
+La section 3 (coredumps) nécessite sudo mais ne doit être faite qu'une seule fois par machine. Les crashs seront ensuite nommés core.crash_simulator.<pid>.<timestamp> dans simulator_output/coredumps/.
